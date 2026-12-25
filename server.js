@@ -1,5 +1,7 @@
 // server.js — Render-এ সব /api/*.js চালানোর Express সার্ভার
 // Anti-flood সুরক্ষা lib/guard.js-এ আছে (প্রতিটা api ফাইল সেটা ডাকে)।
+import net from 'node:net';
+import dns from 'node:dns';
 import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
@@ -50,6 +52,23 @@ function fixClientIp(req, _res, next) {
     h['x-forwarded-for'] = ip;
     next();
 }
+
+// "fetch failed" কমাতে: IPv4 আগে, আর দূরের সার্ভারে (Telegram) সংযোগের জন্য বেশি সময়
+dns.setDefaultResultOrder('ipv4first');
+net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
+
+// বাইরের কোনো request ব্যর্থ হলে আসল কারণ log-এ লেখে (শুধু host, token নয়)
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+    try {
+        return await realFetch(input, init);
+    } catch (e) {
+        let host = 'unknown';
+        try { host = new URL(input?.url || input).host; } catch { /* ignore */ }
+        console.error(`fetch failed: ${host} ${e?.cause?.code || e?.name}`);
+        throw e;
+    }
+};
 
 const app = express();
 app.disable('x-powered-by');
