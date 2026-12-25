@@ -64,6 +64,30 @@ app.use((_req, res, next) => {
 
 app.get(['/', '/health'], (_req, res) => res.json({ ok: true, t: Date.now() }));
 
+// ব্রাউজারে খুলে MongoDB পরীক্ষা: /health/db  (password বা লিংক কখনো দেখায় না)
+let lastDbCheck = { at: 0, body: null };
+app.get('/health/db', async (_req, res) => {
+    if (Date.now() - lastDbCheck.at > 10_000) {
+        lastDbCheck.at = Date.now();
+        try {
+            const { connectToDatabase } = await import('./lib/mongodb.js');
+            const { db } = await connectToDatabase();
+            const users = await db.collection('users').estimatedDocumentCount();
+            lastDbCheck.body = { ok: true, database: db.databaseName, users };
+        } catch (e) {
+            const m = String(e?.message || e);
+            const reason = /auth/i.test(m) ? 'wrong_username_or_password'
+                : /ENOTFOUND|querySrv|Invalid scheme|parse|URI/i.test(m) ? 'wrong_connection_string'
+                : /selection|timed out|whitelist|ECONN/i.test(m) ? 'network_access_blocked_or_cluster_paused'
+                : 'other_see_render_logs';
+            console.error('health/db:', e?.name, e?.code || '');
+            lastDbCheck.body = { ok: false, reason };
+        }
+    }
+    res.set('Cache-Control', 'no-store');
+    res.json(lastDbCheck.body || { ok: false, reason: 'checking_try_again' });
+});
+
 app.use(fixClientIp);
 app.use(cors({
     origin: (origin, cb) => cb(null, !origin || allowed.includes(origin) ? true : false),
