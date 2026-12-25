@@ -16,7 +16,10 @@
     "@vercel/functions": "^3.9.3",
     "express": "^4.21.2",
     "cors": "^2.8.5",
-    "compression": "^1.7.4"
+    "compression": "^1.7.4",
+    "@ton/ton": "^15.1.0",
+    "@ton/crypto": "^3.3.0",
+    "@ton/core": ">=0.59.0 <1.0.0"
   },
   "engines": {
     "node": "22.x"
