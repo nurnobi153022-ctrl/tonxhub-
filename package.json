@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node server.js",
     "setup-db": "node models/schema.js",
     "test": "node --import ./tests/register.mjs --test tests/*.test.mjs",
     "test:e2e": "node --import ./tests/register.mjs --test --test-timeout=200000 tests/e2e/*.test.mjs",
@@ -12,6 +13,12 @@
   },
   "dependencies": {
     "mongodb": "^6.10.0",
-    "@vercel/functions": "^3.9.3"
+    "@vercel/functions": "^3.9.3",
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "compression": "^1.7.4"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
