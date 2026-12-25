@@ -1,46 +1,9 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
-    "functions": {
-        "api/*.js": {
-            "maxDuration": 30
-        }
-    },
     "rewrites": [
         {
-            "source": "/api/adsgram/reward",
-            "destination": "/api/ops?op=adsgramReward"
-        },
-        {
-            "source": "/api/broadcastWorker",
-            "destination": "/api/ops?op=broadcastWorker"
-        },
-        {
-            "source": "/api/broadcastStatus",
-            "destination": "/api/ops?op=broadcastStatus"
-        },
-        {
-            "source": "/api/broadcastTick",
-            "destination": "/api/ops?op=broadcastTick"
-        },
-        {
-            "source": "/api/admin/check-chats",
-            "destination": "/api/ops?op=check-chats"
-        },
-        {
-            "source": "/api/admin/set-webhook",
-            "destination": "/api/ops?op=set-webhook"
-        },
-        {
-            "source": "/api/admin/setup-indexes",
-            "destination": "/api/ops?op=setup-indexes"
-        },
-        {
-            "source": "/api/cron/weeklyReferral",
-            "destination": "/api/ops?op=weeklyReferral"
-        },
-        {
-            "source": "/api/cron/tick",
-            "destination": "/api/ops?op=tick"
+            "source": "/api/:path*",
+            "destination": "https://tonxhub-api.onrender.com/api/:path*"
         }
     ],
     "headers": [
@@ -113,25 +76,6 @@
                     "value": "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org https://*.telegram.org"
                 }
             ]
-        },
-        {
-            "source": "/api/(.*)",
-            "headers": [
-                {
-                    "key": "X-Content-Type-Options",
-                    "value": "nosniff"
-                },
-                {
-                    "key": "Referrer-Policy",
-                    "value": "no-referrer"
-                }
-            ]
-        }
-    ],
-    "crons": [
-        {
-            "path": "/api/ops?op=tick",
-            "schedule": "0 14 * * *"
         }
     ]
 }
