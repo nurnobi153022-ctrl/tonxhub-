@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (window.TxhSocialBonus) return;
-  var API = '/api/earn', cur = null, el = null, busy = false;
+  var API = (window.TXH_API_URL || '') + '/api/earn', cur = null, el = null, busy = false;
 
   function initData() {
     try { var w = window.Telegram && Telegram.WebApp; if (w && w.initData) return w.initData; } catch (e) {}
